@@ -140,7 +140,6 @@
       color: #d1d5db;
       margin-bottom: 4px;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
-      animation: fadeDown 0.8s ease-out;
     }
 
     #title {
@@ -153,7 +152,6 @@
       user-select: none;
       cursor: pointer;
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), letter-spacing 0.3s ease;
-      animation: popIn 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #title:hover {
@@ -206,13 +204,6 @@
                   border-color 0.3s ease, 
                   box-shadow 0.3s ease,
                   background-color 0.3s ease;
-      opacity: 0;
-      transform: translateY(20px);
-    }
-
-    .highlight-box.visible {
-      opacity: 1;
-      transform: translateY(0);
     }
 
     .highlight-box:hover {
@@ -321,21 +312,6 @@
     }
 
     /* Geography Image Interactive Zoom */
-    #geography img {
-      width: 100%;
-      height: auto;
-      border-radius: 8px;
-      margin: 10px 0 14px 0;
-      border: 1px solid #2a2f3a;
-      cursor: zoom-in;
-      transition: transform 0.35s ease, box-shadow 0.35s ease;
-    }
-
-    #geography img:hover {
-      transform: scale(1.015);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-    }
-    
     img {
       width: 100%;
       height: auto;
@@ -363,7 +339,6 @@
       align-items: center;
       padding: 24px;
       cursor: zoom-out;
-      animation: fadeIn 0.25s ease;
     }
 
     #lightbox img {
@@ -403,21 +378,6 @@
         transform: scale(4);
         opacity: 0;
       }
-    }
-
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.9); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    @keyframes fadeDown {
-      0% { opacity: 0; transform: translateY(-12px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
   </style>
 </head>
@@ -465,12 +425,12 @@
       <div class="highlight-box" id="population">
         <h2>03 // Population</h2>
         <p>13,151,820 people live in Mortenia. </p>
-        <img id="geo-map" src="https://imagizer.imageshack.com/img922/43/GDDuMX.png"><br>
+        <img class="zoomable-img" src="https://imagizer.imageshack.com/img922/43/GDDuMX.png"><br>
         <p>This is our population pyramid. There is a stable base of younger people due to a low fertility rate, and a high amount of working-age people due to a historical "baby boom." It tapers off at the top when people are older, showing good healthcare and high life expectancy, even with natural mortality.</p>
       </div>
       <div class="highlight-box" id="geography">
         <h2>04 // Geography</h2>
-        <img id="geo-map" src="https://imagizer.imageshack.com/img924/2083/hfjLLa.png">
+        <img class="zoomable-img" src="https://imagizer.imageshack.com/img924/2083/hfjLLa.png">
         <p>Mortenia is a beautiful land of many natural and man-made features. There is one small desert, a rainforest, multiple lakes, a huge river with some smaller streams jetting off of it, mountains, with a warm and tropical climate.</p>
       </div>
       <div class="highlight-box" id="culture">
@@ -527,11 +487,9 @@
           <h2>07 // Visit Now!</h2>
           <p>For your pleasure, here's an example of a trip schedule to Mortenia.</p><br>
           <ul>
-            <li>Day 1: Land in Mortenia and explore the Mortenia National Airport and visit the Mort Resort for lodging.
-</li>
+            <li>Day 1: Land in Mortenia and explore the Mortenia National Airport and visit the Mort Resort for lodging.</li>
             <li>Day 2: Go to the Mortsque for a welcoming party that includes food and to immerse a visitor in the Mortish culture</li>
-            <li>Day 3: Visit the Casino de Mort and Raising Cane's to grab a snack of fried chicken
-</li>
+            <li>Day 3: Visit the Casino de Mort and Raising Cane's to grab a snack of fried chicken</li>
             <li>Day 4: Play GTA VI and explore the City of Mort further</li>
             <li>Day 5: Join the weekly nation-wide pizza party and eat pineapple pizza because that is King Mort’s favorite.</li>
           </ul>
@@ -583,26 +541,13 @@
       });
     });
 
-    // 3. Staggered Scroll-Reveal Animation for Cards
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry, idx) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => {
-            entry.target.classList.add('visible');
-          }, idx * 80);
-        }
-      });
-    }, { threshold: 0.1 });
-
-    sections.forEach(box => observer.observe(box));
-
-    // 4. Interactive 3D Tilt, Click Ripple & Active Selection on Cards
+    // 3. Interactive 3D Tilt, Click Ripple & Active Selection on Cards
     sections.forEach(box => {
       box.addEventListener('mousemove', (e) => {
         const rect = box.getBoundingClientRect();
         const x = (e.clientX - rect.left) / rect.width - 0.5;
         const y = (e.clientY - rect.top) / rect.height - 0.5;
-        box.style.transform = \`perspective(800px) rotateX(\${-y * 4}deg) rotateY(\${x * 4}deg) translateY(-3px)\`;
+        box.style.transform = `perspective(800px) rotateX(${-y * 4}deg) rotateY(${x * 4}deg) translateY(-3px)`;
       });
 
       box.addEventListener('mouseleave', () => {
@@ -625,31 +570,35 @@
       });
     });
 
-    // 5. Interactive Lightbox Zoom for Geography Map
-    const geoMap = document.getElementById('geo-map');
+    // 4. Interactive Lightbox Zoom for Maps/Charts
+    const zoomableImages = document.querySelectorAll('.zoomable-img');
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
 
-    geoMap.addEventListener('click', (e) => {
-      e.stopPropagation();
-      lightboxImg.src = geoMap.src;
-      lightbox.style.display = 'flex';
+    zoomableImages.forEach(img => {
+      img.addEventListener('click', (e) => {
+        e.stopPropagation();
+        lightboxImg.src = img.src;
+        lightbox.style.display = 'flex';
+      });
     });
 
     lightbox.addEventListener('click', () => {
       lightbox.style.display = 'none';
     });
 
-    // 6. Subtle Parallax on Hero Title
+    // 5. Subtle Parallax on Hero Title
     const title = document.getElementById('title');
     const titleC = document.getElementById('titleC');
     titleC.addEventListener('mousemove', (e) => {
       const rect = titleC.getBoundingClientRect();
       const moveX = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
       const moveY = ((e.clientY - rect.top) / rect.height - 0.5) * 12;
-      title.style.transform = \`translate(\${moveX}px, \${moveY}px) scale(1.03)\`;
+      title.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.03)`;
     });
     titleC.addEventListener('mouseleave', () => {
       title.style.transform = 'translate(0px, 0px) scale(1)';
     });
-</script>
+  </script>
+</body>
+</html>
